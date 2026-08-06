@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1b2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Taskly — 할 일 & 플래너</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 흐린 하늘 배경 -->
+  <div class="sky">
+    <div class="cloud cloud-a"></div>
+    <div class="cloud cloud-b"></div>
+    <div class="cloud cloud-c"></div>
+    <div class="sky-veil"></div>
+  </div>
+
+  <main class="screen" id="screen">
+    <!-- ===== 상단 시계 / 날짜 ===== -->
+    <header class="lock-header">
+      <div class="date-line" id="dateLine">6월 12일 (금)</div>
+      <div class="clock" id="clock">9:41</div>
+    </header>
+
+    <!-- ===== 미니 달력 + 오늘 할 일 ===== -->
+    <section class="row-two glass">
+      <div class="mini-cal">
+        <div class="mini-cal-title" id="miniCalTitle">6월</div>
+        <div class="mini-cal-grid" id="miniCalGrid"></div>
+      </div>
+      <div class="today-todos">
+        <div class="today-title"><span class="flame">🔥</span> 오늘 할 일</div>
+        <ul class="today-list" id="todayList"></ul>
+      </div>
+    </section>
+
+    <!-- ===== 올해 진행률 ===== -->
+    <section class="glass year-card">
+      <div class="year-top">
+        <span class="year-num" id="yearNum">2026</span>
+        <span class="year-pct" id="yearPct">55%</span>
+      </div>
+      <div class="year-bar"><div class="year-fill" id="yearFill"></div></div>
+      <div class="year-sub">
+        <span id="yearElapsed">올해의 55%가 지났어요</span>
+        <span id="yearLeft">165일 남음</span>
+      </div>
+    </section>
+
+    <!-- ===== 주간 스트립 ===== -->
+    <section class="glass week-card">
+      <div class="week-head" id="weekHead"></div>
+      <div class="week-body" id="weekBody"></div>
+    </section>
+
+    <!-- ===== 아이젠하워 매트릭스 ===== -->
+    <section class="matrix">
+      <div class="quad glass" data-quad="urgent">
+        <div class="quad-head">
+          <span class="quad-title"><span class="q-ico">🔥</span> 중요·긴급</span>
+          <span class="quad-count" id="count-urgent">0</span>
+        </div>
+        <ul class="quad-list" id="list-urgent"></ul>
+      </div>
+
+      <div class="quad glass" data-quad="plan">
+        <div class="quad-head">
+          <span class="quad-title"><span class="q-ico">📅</span> 중요·여유</span>
+          <span class="quad-count" id="count-plan">0</span>
+        </div>
+        <ul class="quad-list" id="list-plan"></ul>
+      </div>
+
+      <div class="quad glass" data-quad="delegate">
+        <div class="quad-head">
+          <span class="quad-title"><span class="q-ico">⚡</span> 위임하기</span>
+          <span class="quad-count" id="count-delegate">0</span>
+        </div>
+        <ul class="quad-list" id="list-delegate"></ul>
+      </div>
+
+      <div class="quad glass" data-quad="later">
+        <div class="quad-head">
+          <span class="quad-title"><span class="q-ico">🗒️</span> 나중에</span>
+          <span class="quad-count" id="count-later">0</span>
+        </div>
+        <ul class="quad-list" id="list-later"></ul>
+      </div>
+    </section>
+
+    <!-- ===== 월간 캘린더 ===== -->
+    <section class="glass month-card">
+      <div class="month-head">
+        <button class="nav-btn" id="prevMonth" aria-label="이전 달">‹</button>
+        <span class="month-title" id="monthTitle">6월</span>
+        <button class="nav-btn" id="nextMonth" aria-label="다음 달">›</button>
+      </div>
+      <div class="month-dow" id="monthDow"></div>
+      <div class="month-grid" id="monthGrid"></div>
+    </section>
+
+    <div class="footer-note">Taskly · 내 손으로 만든 플래너</div>
+  </main>
+
+  <!-- 추가 버튼 -->
+  <button class="fab" id="fab" aria-label="할 일 추가">＋</button>
+
+  <!-- ===== 추가/편집 모달 ===== -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-title" id="modalTitle">할 일 추가</div>
+      <label class="field">
+        <span class="field-label">제목</span>
+        <input type="text" id="fTitle" placeholder="예) 월세 이체하기" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">분류</span>
+        <div class="seg" id="fQuad">
+          <button type="button" data-v="urgent" class="seg-btn">🔥 긴급</button>
+          <button type="button" data-v="plan" class="seg-btn">📅 계획</button>
+          <button type="button" data-v="delegate" class="seg-btn">⚡ 위임</button>
+          <button type="button" data-v="later" class="seg-btn">🗒️ 나중</button>
+        </div>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label">날짜</span>
+          <input type="date" id="fDate" />
+        </label>
+        <label class="field">
+          <span class="field-label">시간 (선택)</span>
+          <input type="time" id="fTime" />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="btnDelete" hidden>삭제</button>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="btnCancel">취소</button>
+        <button class="btn primary" id="btnSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
